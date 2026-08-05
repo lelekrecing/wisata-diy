@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>SIG Wisata DIY | Ultra Clean Edition</title>
+
+<link rel="stylesheet" href="resources/ol.css">
+<link rel="stylesheet" href="resources/ol-layerswitcher.css">
+<link rel="stylesheet" href="resources/qgis2web.css">
+<link rel="stylesheet" href="resources/fontawesome-all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+/* ======================
+   RESET & SCROLLBAR PRO
+====================== */
+*{ margin:0; padding:0; box-sizing:border-box; font-family:Poppins,sans-serif; }
+html,body{ width:100%; height:100%; overflow:hidden; background:#0f172a; }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); }
+::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: #fbbf24; }
+
+/* ======================
+   BOM NUKLIR UNTUK GARIS HANTU QGIS2WEB
+====================== */
+.ol-overviewmap, 
+.ol-overviewmap-map, 
+.ol-geocoder, 
+.gcd-gl-control, 
+.layer-switcher, 
+.ol-search, 
+.ol-abstract,
+.ol-measure { 
+    display: none !important; 
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    position: absolute !important;
+    top: -9999px !important;
+    z-index: -9999 !important;
+}
+
+/* ======================
+   LANDING PAGE
+====================== */
+#landingPage {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.98)), 
+                url('resources/prambanan.jpg') center/cover no-repeat, #0f172a;
+    z-index: 999999; display: flex; align-items: center; justify-content: center;
+    text-align: center; color: white; transition: opacity 0.8s ease, visibility 0.8s ease;
+    padding: 20px;
+}
+.landing-content {
+    background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    padding: 60px 50px; border-radius: 30px; border: 1px solid rgba(251, 191, 36, 0.3);
+    max-width: 850px; box-shadow: 0 30px 80px rgba(0,0,0,0.8); animation: fadeInUp 1s ease-out;
+}
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+
+.landing-content h1 { font-size: 50px; font-weight: 800; margin-bottom: 20px; text-shadow: 2px 4px 15px rgba(0,0,0,0.8); line-height: 1.2;}
+.landing-content h1 span { color: #fbbf24; }
+.landing-content p.desc { font-size: 16px; line-height: 1.8; margin-bottom: 40px; color: #cbd5e1; font-weight: 300; }
+
+.btn-start {
+    background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%); color: #0f172a; border: none; padding: 18px 50px; font-size: 18px; font-weight: 700;
+    border-radius: 50px; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 0 20px rgba(245, 158, 11, 0.5);
+    animation: pulseGlow 2s infinite;
+}
+@keyframes pulseGlow {
+    0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.6); }
+    70% { box-shadow: 0 0 0 20px rgba(245, 158, 11, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+}
+.btn-start:hover { transform: translateY(-4px) scale(1.05); animation: none; box-shadow: 0 15px 35px rgba(245, 158, 11, 0.8); color: white;}
+.landing-footer { margin-top: 40px; font-size: 13px; color: #94a3b8; font-weight: 400; opacity: 0.8;}
+
+/* ======================
+   HEADER & SIDEBAR
+====================== */
+#header{ position:absolute; top:0; left:0; right:0; height:70px; background: #0f172a; border-bottom: 2px solid #fbbf24; display:flex; justify-content:space-between; align-items:center; padding:0 30px; color:white; z-index:9999; box-shadow:0 10px 30px rgba(0,0,0,.5); }
+#header h1{ font-size:22px; font-weight:800; color: #fbbf24; text-transform: uppercase; letter-spacing: 1px;}
+#header span{ font-size:12px; font-weight: 300; color: #94a3b8; letter-spacing: 0.5px;}
+.author{ text-align:right; font-size:11px; color: #94a3b8; line-height: 1.5; }
+.author b { font-weight: 600; font-size: 13px; color: white;}
+
+#sidebar{ position:absolute; top:70px; left:0; bottom:0; width:340px; background: #0f172a; overflow:auto; box-shadow:5px 0 30px rgba(0,0,0,.4); z-index:998; border-right: 1px solid rgba(255,255,255,0.05); }
+.sidebar-title{ background: transparent; padding:25px 25px 15px 25px; color:#fbbf24; font-size:15px; font-weight:800; text-transform: uppercase; letter-spacing: 1.5px; }
+
+.search-box{ padding:0 25px 20px 25px; }
+.search-box input{ width:100%; padding:14px 20px; border-radius:12px; border: 1px solid #334155; background: rgba(255,255,255,0.03); color: white; font-size:13px; outline: none; transition: all 0.3s ease; }
+.search-box input:focus { border-color: #fbbf24; background: rgba(255,255,255,0.05); box-shadow: 0 0 15px rgba(251, 191, 36, 0.15); }
+.search-box input::placeholder { color: #64748b; }
+
+.card{ margin:0 20px 20px 20px; border-radius:16px; padding:15px; border: 1px solid rgba(255,255,255,0.05); background: rgba(255,255,255,0.02); }
+.card h3{ margin-bottom:12px; color:#94a3b8; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;}
+
+.stat{ display:flex; justify-content:space-between; align-items: center; padding:12px 15px; margin-bottom: 6px; border-radius:10px; transition:all 0.3s ease; font-size: 13px; color: #cbd5e1; font-weight: 500; background: transparent; border: 1px solid transparent;}
+.stat span:last-child { background: #1e293b; padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; color: #94a3b8;}
+.stat:hover { background: rgba(251, 191, 36, 0.1); color: #fbbf24; border-color: rgba(251, 191, 36, 0.3); transform: translateX(5px); }
+.stat:hover span:last-child { background: #fbbf24; color: #0f172a; }
+
+select.dropdown-map { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: white; outline: none; font-size: 13px; cursor: pointer; transition: 0.3s;}
+select.dropdown-map:focus { border-color: #fbbf24; }
+
+/* ======================
+   RIGHT PANEL (FULL DARK MODE)
+====================== */
+#rightPanel{ position:absolute; top:70px; right:0; width:400px; bottom:0; background: rgba(15, 23, 42, 0.98); backdrop-filter: blur(15px); overflow:auto; box-shadow:-5px 0 30px rgba(0,0,0,.5); z-index:999; border-left: 1px solid rgba(255,255,255,0.05); transition: transform 0.4s ease; }
+#rightHeader{ padding:25px; background: rgba(15, 23, 42, 1); color:#fbbf24; font-size:16px; font-weight:800; position:sticky; top:0; z-index:999; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid #334155; }
+.close-right-panel { display: none; background: #e11d48; color: white; padding: 12px; text-align: center; font-weight: bold; cursor: pointer; font-size: 13px; }
+
+.destinationCard{ margin:15px 20px; background: #1e293b; border-radius:16px; padding:18px; cursor:pointer; transition:all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); box-shadow:0 8px 20px rgba(0,0,0,.3); border: 1px solid #334155; position: relative; overflow: hidden;}
+.destinationCard::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #475569; transition: 0.3s; }
+.destinationCard:hover{ transform:translateY(-5px); box-shadow:0 15px 35px rgba(251, 191, 36, 0.15); border-color: rgba(251, 191, 36, 0.5);}
+.destinationCard:hover::before { background: #fbbf24; width: 6px;}
+
+.destinationTitle{ font-size:15px; font-weight:700; color:#f8fafc; margin-bottom: 10px; padding-left: 8px;}
+.badge-container { display: flex; flex-wrap: wrap; gap: 6px; padding-left: 8px;}
+.badge { padding: 4px 10px; border-radius: 50px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;}
+.badge.kategori { background: rgba(56, 189, 248, 0.1); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.2); }
+.badge.lokasi { background: rgba(251, 191, 36, 0.1); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.2); }
+
+/* ======================
+   MAP & FLOATING CONTROLS
+====================== */
+#map{ position:absolute; top:70px; left:340px; right:400px; bottom:0; background: #1e293b; }
+
+.map-top-right-controls { position: absolute; top: 20px; right: 20px; display: flex; gap: 10px; z-index: 997; }
+.btn-floating { background: rgba(15, 23, 42, 0.85); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.4); padding: 10px 18px; border-radius: 50px; font-weight: 600; font-size: 12px; cursor: pointer; backdrop-filter: blur(8px); transition: all 0.3s ease; box-shadow: 0 8px 20px rgba(0,0,0,0.4); }
+.btn-floating:hover { background: #fbbf24; color: #0f172a; transform: translateY(-3px); }
+.btn-floating.active { background: #fbbf24; color: #0f172a; border-color: #fbbf24;}
+
+/* Koordinat (Kanan Bawah) & Skala (Kiri Bawah) */
+.mouse-position-style { position: absolute; bottom: 20px; right: 20px; background: rgba(15, 23, 42, 0.9); color: #fbbf24; padding: 6px 12px; border-radius: 8px; font-size: 11px; font-weight: 600; z-index: 997; border: 1px solid #334155; box-shadow: 0 4px 15px rgba(0,0,0,0.3);}
+.ol-scale-line { position: absolute; bottom: 20px; left: 20px; background: rgba(15, 23, 42, 0.9) !important; border-radius: 8px; padding: 6px 12px !important; z-index: 997; border: 1px solid #334155; box-shadow: 0 4px 15px rgba(0,0,0,0.3);}
+.ol-scale-line-inner { border-color: #fbbf24 !important; color: #fbbf24 !important; font-weight: 600; font-size: 11px !important; margin: 0 !important; font-family: Poppins, sans-serif;}
+
+/* Override Map Buttons (Zoom, Home, Fullscreen) -> Kiri Atas */
+.ol-control { background: transparent !important; border-radius: 0 !important; padding: 0 !important; }
+.ol-zoom { top: 20px !important; left: 20px !important; }
+.ol-full-screen { top: 95px !important; left: 20px !important; }
+.ol-zoom-extent { top: 135px !important; left: 20px !important; }
+
+.ol-control button { background-color: rgba(15, 23, 42, 0.9) !important; color: #fbbf24 !important; border-radius: 10px !important; border: 1px solid rgba(251, 191, 36, 0.3) !important; font-weight: bold !important; transition: 0.3s; margin: 0 0 5px 0 !important; width: 36px !important; height: 36px !important; box-shadow: 0 5px 15px rgba(0,0,0,0.3); backdrop-filter: blur(5px);}
+.ol-control button:hover { background-color: #fbbf24 !important; color: #0f172a !important; transform: scale(1.1);}
+
+/* ======================
+   CUSTOM POPUP & ROUTE PANEL
+====================== */
+.ol-popup { position: absolute; background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(10px); box-shadow: 0 20px 50px rgba(0,0,0,0.8); padding: 25px; border-radius: 20px; border: 1px solid rgba(251, 191, 36, 0.3); bottom: 35px; left: -160px; min-width: 320px; z-index: 99999; display:block; color: white;}
+.ol-popup:after, .ol-popup:before { top: 100%; border: solid transparent; content: " "; height: 0; width: 0; position: absolute; pointer-events: none; }
+.ol-popup:after { border-top-color: #0f172a; border-width: 14px; left: 50%; margin-left: -14px; }
+.ol-popup:before { border-top-color: rgba(251, 191, 36, 0.3); border-width: 16px; left: 50%; margin-left: -16px; }
+.ol-popup-closer { text-decoration: none; position: absolute; top: 15px; right: 20px; color: #94a3b8; font-size: 20px; transition: 0.3s; font-weight: bold; }
+.ol-popup-closer:hover { color: #ef4444; transform: scale(1.2) rotate(90deg); }
+.ol-popup-closer:after { content: "✖"; }
+
+/* Panel Rute Navigasi */
+#routePanel { display: none; position: absolute; top: 20px; left: 70px; background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(10px); padding: 20px; border-radius: 16px; box-shadow: 0 15px 40px rgba(0,0,0,.6); z-index: 9998; border-left: 5px solid #10b981; min-width: 250px; color: white; border-top: 1px solid #334155; border-right: 1px solid #334155; border-bottom: 1px solid #334155;}
+#routePanel h4 { color: #10b981; margin-bottom: 10px; font-size: 14px; font-weight: 800; text-transform: uppercase;}
+#routeDistance { font-size: 13px; color: #cbd5e1; margin-bottom: 15px; font-weight: 500; }
+.btn-hapus { background: rgba(225, 29, 72, 0.15); color: #f43f5e; border: 1px solid rgba(225, 29, 72, 0.4); padding: 10px; border-radius: 8px; cursor: pointer; width: 100%; font-weight: 600; font-size: 12px; transition: all 0.3s ease; }
+.btn-hapus:hover { background: #e11d48; color: white; box-shadow: 0 5px 15px rgba(225, 29, 72, 0.4);}
+
+/* RESPONSIVE MOBILE */
+@media (max-width: 1000px) {
+    #header { height: 60px; padding: 0 15px;}
+    #header h1 { font-size: 16px; }
+    #header span, .author { display: none; } 
+    #sidebar { top: 60px; width: 100%; height: 35vh; border-right: none; border-bottom: 2px solid #fbbf24; }
+    #map { top: calc(60px + 35vh); left: 0; right: 0; bottom: 0; }
+    #rightPanel { top: 60px; left: 0; width: 100%; height: 35vh; transform: translateX(100%); border-left: none; z-index: 1000;}
+    #rightPanel.show-mobile { transform: translateX(0); }
+    .close-right-panel { display: block; }
+    
+    .map-top-right-controls { bottom: 20px; top: auto; right: 15px; flex-direction: column; }
+    .btn-floating { padding: 8px 15px; font-size: 11px; }
+    .ol-zoom, .ol-full-screen, .ol-zoom-extent { display: none; } 
+    .mouse-position-style, .ol-scale-line { display: none !important; } 
+    
+    #routePanel { top: 15px; left: 15px; right: 15px; width: auto;}
+    .ol-popup { min-width: 260px; left: -130px; bottom: 15px; }
+    .landing-content { padding: 30px 20px; margin: 0 15px;}
+    .landing-content h1 { font-size: 32px; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- AUDIO PLAYER -->
+<audio id="bgMusic" loop preload="auto">
+    <source src="resources/gamelan.mp3" type="audio/mpeg">
+</audio>
+
+<!-- LANDING PAGE -->
+<div id="landingPage">
+    <div class="landing-content">
+        <h1>Keindahan <span>Prambanan</span><br>& Yogyakarta</h1>
+        <p class="desc">Eksplorasi destinasi wisata, budaya, dan kuliner Daerah Istimewa Yogyakarta dengan sistem pemetaan cerdas interaktif kelas profesional.</p>
+        <button class="btn-start" onclick="masukPeta()">Buka Peta Digital 🌍</button>
+        <div class="landing-footer">Sistem Informasi Geografis &copy; 2026<br><b>Ananda Gita April Yanto</b> | Univ. Nurdin Hamzah</div>
+    </div>
+</div>
+
+<!-- HEADER -->
+<div id="header">
+    <div>
+        <h1>SIG WISATA DIY</h1>
+        <span>Sistem Informasi Geografis Pariwisata Yogyakarta</span>
+    </div>
+    <div class="author">
+        <b>Ananda Gita April Yanto</b><br>23112017 | Univ. Nurdin Hamzah
+    </div>
+</div>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+    <div class="sidebar-title">Dashboard Utama</div>
+    <div class="search-box">
+        <input id="searchInput" placeholder="🔍 Cari nama destinasi wisata...">
+    </div>
+
+    <div class="card">
+        <h3>Tema Peta Dasar</h3>
+        <select id="basemapSelect" class="dropdown-map">
+            <option value="light">☀️ Mode Terang (Default)</option>
+            <option value="dark">🌙 Mode Gelap (Malam)</option>
+            <option value="osm">🛣️ Mode Jalan Detail</option>
+        </select>
+    </div>
+
+    <div class="card" style="margin-bottom: 40px; padding: 10px;">
+        <div class="stat" onclick="loadKategori('wisata')"><span>📍 Wisata Alam & Buatan</span><span id="jmlWisata">0</span></div>
+        <div class="stat" onclick="loadKategori('hotel')"><span>🏨 Hotel & Penginapan</span><span id="jmlHotel">0</span></div>
+        <div class="stat" onclick="loadKategori('kuliner')"><span>🍲 Wisata Kuliner</span><span id="jmlKuliner">0</span></div>
+        <div class="stat" onclick="loadKategori('desa')"><span>🏡 Desa Wisata</span><span id="jmlDesa">0</span></div>
+        <div class="stat" onclick="loadKategori('oleholeh')"><span>🛍️ Pusat Oleh-Oleh</span><span id="jmlOleh">0</span></div>
+        <div class="stat" onclick="loadKategori('transportasi')"><span>🚌 Fasilitas Transportasi</span><span id="jmlTransport">0</span></div>
+        <div class="stat" onclick="loadKategori('sejarah')"><span>🏛️ Candi & Sejarah</span><span id="jmlSejarah">0</span></div>
+        <div class="stat" onclick="loadKategori('religi')"><span>🕌 Wisata Religi</span><span id="jmlReligi">0</span></div>
+        <div class="stat" onclick="loadKategori('darurat')"><span>🏥 Fasilitas Kesehatan</span><span id="jmlDarurat">0</span></div>
+        <div class="stat" onclick="loadKategori('senibudaya')"><span>🎭 Pusat Seni Budaya</span><span id="jmlSeni">0</span></div>
+        <div class="stat" onclick="loadKategori('tradisional')"><span>🛖 Wisata Tradisional</span><span id="jmlTrad">0</span></div>
+    </div>
+</div>
+
+<!-- MAP AREA -->
+<div id="map">
+
+    <!-- Scale (Kiri) & Mouse Pos (Kanan) -->
+    <div id="mouse-position" class="mouse-position-style"></div>
+
+    <!-- Tombol Mengambang (Kanan Atas) -->
+    <div class="map-top-right-controls">
+        <button id="btnMusic" class="btn-floating" onclick="toggleMusic()">🔈 Musik OFF</button>
+        <button class="btn-floating" onclick="cariLokasiSaya()">🎯 Deteksi Lokasi</button>
+    </div>
+
+    <!-- Pop Up -->
+    <div id="myPopup" class="ol-popup">
+        <a href="#" id="myPopup-closer" class="ol-popup-closer"></a>
+        <div id="myPopup-content"></div>
+    </div>
+
+    <!-- Rute Panel -->
+    <div id="routePanel">
+        <!-- Digenerate JS -->
+    </div>
+</div>
+
+<!-- RIGHT PANEL -->
+<div id="rightPanel">
+    <div class="close-right-panel" onclick="tutupPanelKanan()">⬅ Kembali ke Daftar Kategori</div>
+    <div id="rightHeader">Daftar Destinasi</div>
+    <div id="destinationList"></div>
+</div>
+
+<!-- SCRIPT -->
+<script src="resources/qgis2web_expressions.js"></script>
+<script src="resources/functions.js"></script>
+<script src="resources/ol.js"></script>
+<script src="resources/ol-layerswitcher.js"></script>
+<script src="resources/photon-geocoder-autocomplete.min.js"></script>
+<script src="resources/olms.js"></script>
+
+<script src="layers/ADM_ADM_2_0.js"></script>
+<script src="layers/ADM_ADM_2_1.js"></script>
+<script src="layers/Data_Wisata_Jogja_Fixed_2.js"></script>
+<script src="layers/Tempat_Oleh_Oleh_Jogja_3.js"></script>
+<script src="layers/Wisata_Kuliner_Jogja_4.js"></script>
+<script src="layers/Data_Hotel_Jogja_5.js"></script>
+<script src="layers/Fasilitas_Transportasi_Jogja_6.js"></script>
+<script src="layers/Desa_Wisata_Jogja_7.js"></script>
+<script src="layers/Situs_Sejarah_Jogja_8.js"></script>
+<script src="layers/Wisata_Religi_Jogja_9.js"></script>
+<script src="layers/Fasilitas_Umum_Darurat_Jogja_10.js"></script>
+<script src="layers/Pusat_Seni_Budaya_Jogja_11.js"></script>
+<script src="layers/Wisata_Tradisional_Jogja_12.js"></script>
+
+<script src="styles/ADM_ADM_2_0_style.js"></script>
+<script src="styles/ADM_ADM_2_1_style.js"></script>
+<script src="styles/Data_Wisata_Jogja_Fixed_2_style.js"></script>
+<script src="styles/Tempat_Oleh_Oleh_Jogja_3_style.js"></script>
+<script src="styles/Wisata_Kuliner_Jogja_4_style.js"></script>
+<script src="styles/Data_Hotel_Jogja_5_style.js"></script>
+<script src="styles/Fasilitas_Transportasi_Jogja_6_style.js"></script>
+<script src="styles/Desa_Wisata_Jogja_7_style.js"></script>
+<script src="styles/Situs_Sejarah_Jogja_8_style.js"></script>
+<script src="styles/Wisata_Religi_Jogja_9_style.js"></script>
+<script src="styles/Fasilitas_Umum_Darurat_Jogja_10_style.js"></script>
+<script src="styles/Pusat_Seni_Budaya_Jogja_11_style.js"></script>
+<script src="styles/Wisata_Tradisional_Jogja_12_style.js"></script>
+
+<script src="layers/layers.js"></script>
+<script src="resources/Autolinker.min.js"></script>
+<script src="resources/qgis2web.js"></script>
+
+<script>
+// ===================================
+// KONTROL MUSIK & UI UMUM
+// ===================================
+function toggleMusic() {
+    var bgMusic = document.getElementById("bgMusic");
+    var btnMusic = document.getElementById("btnMusic");
+    if (bgMusic.paused) {
+        bgMusic.play();
+        btnMusic.innerHTML = "🔊 Musik ON";
+        btnMusic.classList.add("active");
+    } else {
+        bgMusic.pause();
+        btnMusic.innerHTML = "🔈 Musik OFF";
+        btnMusic.classList.remove("active");
+    }
+}
+
+function masukPeta() {
+    var bgMusic = document.getElementById("bgMusic");
+    var btnMusic = document.getElementById("btnMusic");
+    bgMusic.load(); bgMusic.volume = 0.4; 
+    let playPromise = bgMusic.play();
+    
+    if (playPromise !== undefined) {
+        playPromise.then(_ => {
+            btnMusic.innerHTML = "🔊 Musik ON";
+            btnMusic.classList.add("active");
+        }).catch(error => {
+            console.log("Auto-play diblokir");
+        });
+    }
+
+    let lp = document.getElementById('landingPage');
+    lp.style.opacity = '0'; setTimeout(() => { lp.style.visibility = 'hidden'; }, 800);
+}
+
+function tutupPanelKanan() { document.getElementById('rightPanel').classList.remove('show-mobile'); }
+
+// ===================================
+// BASEMAP & GPS LOKASI
+// ===================================
+window.basemapLayer = null; window.gpsLayer = null;
+
+function gantiBasemap(tema) {
+    let urlString = 'https://{a-c}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+    let attr = '© OpenStreetMap, © CARTO';
+    if(tema === 'dark') urlString = 'https://{a-c}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+    else if(tema === 'osm') { urlString = 'https://{a-c}.tile.openstreetmap.org/{z}/{x}/{y}.png'; attr = '© OSM contributors'; }
+
+    if (window.basemapLayer) { map.removeLayer(window.basemapLayer); }
+    window.basemapLayer = new ol.layer.Tile({ type: 'base', source: new ol.source.XYZ({ url: urlString, attributions: attr }) });
+    map.getLayers().insertAt(0, window.basemapLayer);
+}
+document.getElementById('basemapSelect').addEventListener('change', function(e) { gantiBasemap(e.target.value); });
+
+function cariLokasiSaya() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function(position) {
+            let lon = position.coords.longitude; let lat = position.coords.latitude;
+            window.currentCoord = ol.proj.fromLonLat([lon, lat]); 
+            map.getView().animate({ center: window.currentCoord, duration: 1500, zoom: 17 });
+
+            if (window.gpsLayer) { map.removeLayer(window.gpsLayer); }
+            let gpsFeature = new ol.Feature({ geometry: new ol.geom.Point(window.currentCoord) });
+            let gpsStyle = new ol.style.Style({ image: new ol.style.Circle({ radius: 8, fill: new ol.style.Fill({color: '#fbbf24'}), stroke: new ol.style.Stroke({color: '#1e293b', width: 3}) }) });
+            gpsFeature.setStyle(gpsStyle);
+            window.gpsLayer = new ol.layer.Vector({ source: new ol.source.Vector({ features: [gpsFeature] }), zIndex: 1000 });
+            map.addLayer(window.gpsLayer);
+            alert("✅ Lokasi terdeteksi!\nJadikan ini 'Titik Awal' rute dengan mencari destinasi di panel list.");
+        }, function(error) { alert("Gagal mendapatkan lokasi. Pastikan GPS menyala."); });
+    } else { alert("Browser Anda tidak mendukung Geolocation."); }
+}
+
+// ===================================
+// MULTI-ROUTING (TERCEPAT VS ALTERNATIF & ETA)
+// ===================================
+window.routeStart = null; window.routeEnd = null; window.routeLayer = null; window.routesData = null;
+
+function setTitikAwal() { window.routeStart = window.currentCoord; alert("📍 Titik AWAL ditetapkan!"); hitungRute(); }
+function setTitikTujuan() { window.routeEnd = window.currentCoord; hitungRute(); }
+
+function hitungRute() {
+    if (!window.routeStart || !window.routeEnd) return; 
+    let s = ol.proj.transform(window.routeStart, 'EPSG:3857', 'EPSG:4326');
+    let e = ol.proj.transform(window.routeEnd, 'EPSG:3857', 'EPSG:4326');
+    
+    let osrmUrl = `https://router.project-osrm.org/route/v1/driving/${s[0]},${s[1]};${e[0]},${e[1]}?overview=full&geometries=geojson&alternatives=true`;
+
+    fetch(osrmUrl)
+    .then(r => r.json()).then(data => {
+        if (data.code !== 'Ok' || data.routes.length === 0) { alert("Gagal menemukan rute jalan!"); return; }
+        window.routesData = data.routes; 
+        tampilkanRute(0); 
+    })
+    .catch(err => { console.error("OSRM Error:", err); });
+}
+
+function tampilkanRute(index) {
+    let route = window.routesData[index];
+    if(!route) return;
+
+    let routeGeometry = route.geometry;
+    let distanceKm = (route.distance / 1000).toFixed(2);
+    
+    let totalSeconds = route.duration;
+    let hours = Math.floor(totalSeconds / 3600);
+    let minutes = Math.floor((totalSeconds % 3600) / 60);
+    let waktuTeks = hours > 0 ? `${hours} Jam ${minutes} Menit` : `${minutes} Menit`;
+
+    let routeFeature = new ol.format.GeoJSON().readFeature(routeGeometry, { dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857' });
+    let routeColor = index === 0 ? '#10b981' : '#f59e0b'; 
+    let routeStyle = new ol.style.Style({ stroke: new ol.style.Stroke({ color: routeColor, width: 7, lineDash: [8, 8] }) });
+    
+    routeFeature.setStyle(routeStyle);
+    if (window.routeLayer) { map.removeLayer(window.routeLayer); }
+    window.routeLayer = new ol.layer.Vector({ source: new ol.source.Vector({ features: [routeFeature] }), zIndex: 999 });
+    map.addLayer(window.routeLayer);
+    
+    let htmlPanel = `
+        <h4>📍 Navigasi Aktif</h4>
+        <div id="routeDistance"><b>Jarak:</b> ${distanceKm} Km</div>
+        <div style="font-size:13px; color:#cbd5e1; margin-bottom:15px;"><b>Estimasi Waktu:</b> ⏱️ ${waktuTeks}</div>
+        
+        <div style="display:flex; gap:8px; margin-bottom: 12px;">
+            <button onclick="tampilkanRute(0)" style="flex:1; background:${index===0 ? '#10b981' : 'rgba(255,255,255,0.05)'}; color:${index===0 ? 'white' : '#cbd5e1'}; border:1px solid ${index===0 ? '#10b981' : '#334155'}; padding:8px; border-radius:8px; cursor:pointer; font-size:11px; font-weight:700;">Jalur Cepat</button>
+            ${window.routesData.length > 1 ? `<button onclick="tampilkanRute(1)" style="flex:1; background:${index===1 ? '#f59e0b' : 'rgba(255,255,255,0.05)'}; color:${index===1 ? 'white' : '#cbd5e1'}; border:1px solid ${index===1 ? '#f59e0b' : '#334155'}; padding:8px; border-radius:8px; cursor:pointer; font-size:11px; font-weight:700;">Jalur Lain</button>` : ''}
+        </div>
+        <button class="btn-hapus" onclick="hapusRute()">Akhiri Rute ✖</button>
+    `;
+    
+    document.getElementById('routePanel').innerHTML = htmlPanel;
+    document.getElementById('routePanel').style.display = 'block';
+    
+    if(index === 0) { map.getView().fit(window.routeLayer.getSource().getExtent(), { padding: [80, 80, 80, 80], duration: 1500 }); }
+    window.customOverlay.setPosition(undefined); 
+}
+
+function hapusRute() { 
+    window.routeStart = null; window.routeEnd = null; window.routesData = null;
+    if (window.routeLayer) map.removeLayer(window.routeLayer); 
+    document.getElementById('routePanel').style.display = 'none'; 
+}
+
+// ===================================
+// DATA LOAD & FITUR MAP
+// ===================================
+function initCounter() {
+    try { document.getElementById("jmlWisata").innerHTML = lyr_Data_Wisata_Jogja_Fixed_2.getSource().getFeatures().length; } catch(e){}
+    try { document.getElementById("jmlHotel").innerHTML = lyr_Data_Hotel_Jogja_5.getSource().getFeatures().length; } catch(e){}
+    try { document.getElementById("jmlKuliner").innerHTML = lyr_Wisata_Kuliner_Jogja_4.getSource().getFeatures().length; } catch(e){}
+    try { document.getElementById("jmlDesa").innerHTML = lyr_Desa_Wisata_Jogja_7.getSource().getFeatures().length; } catch(e){}
+    try { document.getElementById("jmlOleh").innerHTML = lyr_Tempat_Oleh_Oleh_Jogja_3.getSource().getFeatures().length; } catch(e){}
+    try { document.getElementById("jmlTransport").innerHTML = lyr_Fasilitas_Transportasi_Jogja_6.getSource().getFeatures().length; } catch(e){}
+    try { document.getElementById("jmlSejarah").innerHTML = lyr_Situs_Sejarah_Jogja_8.getSource().getFeatures().length; } catch(e){}
+    try { document.getElementById("jmlReligi").innerHTML = lyr_Wisata_Religi_Jogja_9.getSource().getFeatures().length; } catch(e){}
+    try { document.getElementById("jmlDarurat").innerHTML = lyr_Fasilitas_Umum_Darurat_Jogja_10.getSource().getFeatures().length; } catch(e){}
+    try { document.getElementById("jmlSeni").innerHTML = lyr_Pusat_Seni_Budaya_Jogja_11.getSource().getFeatures().length; } catch(e){}
+    try { document.getElementById("jmlTrad").innerHTML = lyr_Wisata_Tradisional_Jogja_12.getSource().getFeatures().length; } catch(e){}
+}
+
+function loadKategori(kategori) {
+    document.getElementById('rightPanel').classList.add('show-mobile');
+    let list = document.getElementById("destinationList"); let titleHeader = document.getElementById("rightHeader");
+    list.innerHTML = ""; let activeLayer, icon, judul;
+
+    if (kategori === 'wisata') { activeLayer = lyr_Data_Wisata_Jogja_Fixed_2; icon = "📍"; judul = "Destinasi Wisata"; } 
+    else if (kategori === 'hotel') { activeLayer = lyr_Data_Hotel_Jogja_5; icon = "🏨"; judul = "Data Hotel"; } 
+    else if (kategori === 'kuliner') { activeLayer = lyr_Wisata_Kuliner_Jogja_4; icon = "🍲"; judul = "Wisata Kuliner"; } 
+    else if (kategori === 'desa') { activeLayer = lyr_Desa_Wisata_Jogja_7; icon = "🏡"; judul = "Desa Wisata"; } 
+    else if (kategori === 'oleholeh') { activeLayer = lyr_Tempat_Oleh_Oleh_Jogja_3; icon = "🛍️"; judul = "Pusat Oleh-Oleh"; } 
+    else if (kategori === 'transportasi') { activeLayer = lyr_Fasilitas_Transportasi_Jogja_6; icon = "🚌"; judul = "Transportasi"; } 
+    else if (kategori === 'sejarah') { activeLayer = lyr_Situs_Sejarah_Jogja_8; icon = "🏛️"; judul = "Situs Sejarah"; } 
+    else if (kategori === 'religi') { activeLayer = lyr_Wisata_Religi_Jogja_9; icon = "🕌"; judul = "Wisata Religi"; } 
+    else if (kategori === 'darurat') { activeLayer = lyr_Fasilitas_Umum_Darurat_Jogja_10; icon = "🏥"; judul = "Fasilitas Umum"; } 
+    else if (kategori === 'senibudaya') { activeLayer = lyr_Pusat_Seni_Budaya_Jogja_11; icon = "🎭"; judul = "Seni & Budaya"; } 
+    else if (kategori === 'tradisional') { activeLayer = lyr_Wisata_Tradisional_Jogja_12; icon = "🛖"; judul = "Tradisional"; }
+
+    if (!activeLayer) return;
+    titleHeader.innerHTML = `${icon} ${judul}`;
+    
+    activeLayer.getSource().getFeatures().forEach(function(feature, index) {
+        let p = feature.getProperties();
+        let nama = p.nama || p.Name || p.NAMA || "Tanpa Nama";
+        let info1 = p.kategori || p.jenis || p.KATEGORI || "-";
+        let info2 = p.kabupaten || p.alamat || p.KABUPATEN || "-";
+
+        list.innerHTML += `
+        <div class="destinationCard" onclick="zoomToFeature('${kategori}', ${index})">
+            <div class="destinationTitle">${nama}</div>
+            <div class="badge-container">
+                <span class="badge kategori">${info1}</span>
+                <span class="badge lokasi">${info2}</span>
+            </div>
+        </div>`;
+    });
+}
+
+function zoomToFeature(kategori, index) {
+    let activeLayer, icon;
+    if (kategori === 'wisata') { activeLayer = lyr_Data_Wisata_Jogja_Fixed_2; icon = "📍"; }
+    else if (kategori === 'hotel') { activeLayer = lyr_Data_Hotel_Jogja_5; icon = "🏨"; }
+    else if (kategori === 'kuliner') { activeLayer = lyr_Wisata_Kuliner_Jogja_4; icon = "🍲"; }
+    else if (kategori === 'desa') { activeLayer = lyr_Desa_Wisata_Jogja_7; icon = "🏡"; }
+    else if (kategori === 'oleholeh') { activeLayer = lyr_Tempat_Oleh_Oleh_Jogja_3; icon = "🛍️"; }
+    else if (kategori === 'transportasi') { activeLayer = lyr_Fasilitas_Transportasi_Jogja_6; icon = "🚌"; }
+    else if (kategori === 'sejarah') { activeLayer = lyr_Situs_Sejarah_Jogja_8; icon = "🏛️"; }
+    else if (kategori === 'religi') { activeLayer = lyr_Wisata_Religi_Jogja_9; icon = "🕌"; }
+    else if (kategori === 'darurat') { activeLayer = lyr_Fasilitas_Umum_Darurat_Jogja_10; icon = "🏥"; }
+    else if (kategori === 'senibudaya') { activeLayer = lyr_Pusat_Seni_Budaya_Jogja_11; icon = "🎭"; }
+    else if (kategori === 'tradisional') { activeLayer = lyr_Wisata_Tradisional_Jogja_12; icon = "🛖"; }
+
+    if (!activeLayer) return;
+    let feature = activeLayer.getSource().getFeatures()[index];
+    window.currentCoord = ol.extent.getCenter(feature.getGeometry().getExtent());
+
+    if (window.customOverlay) { window.customOverlay.setPosition(undefined); }
+    map.getView().animate({ center: window.currentCoord, duration: 1200, zoom: 17 });
+    
+    if(window.innerWidth <= 1000) { tutupPanelKanan(); }
+
+    let p = feature.getProperties();
+    let nama = p.nama || p.Name || p.NAMA || "Tanpa Nama";
+    let info1 = p.kategori || p.jenis || p.KATEGORI || "-";
+    let info2 = p.kabupaten || p.alamat || p.KABUPATEN || "-";
+
+    document.getElementById('myPopup-content').innerHTML = `
+        <h4 style="color: #fbbf24; margin-bottom: 15px; font-size: 17px; border-bottom: 1px solid #334155; padding-bottom: 10px;">${icon} ${nama}</h4>
+        <div class="badge-container" style="margin-bottom: 20px;">
+            <span class="badge kategori" style="background:rgba(56,189,248,0.1); border-color:rgba(56,189,248,0.3); color:#38bdf8;">🏷️ ${info1}</span>
+            <span class="badge lokasi" style="background:rgba(251,191,36,0.1); border-color:rgba(251,191,36,0.3); color:#fbbf24;">📍 ${info2}</span>
+        </div>
+        <div style="display:flex; gap:10px; border-top: 1px solid #334155; padding-top: 15px;">
+            <button onclick="setTitikAwal()" style="flex:1; background:#10b981; color:white; border:none; padding:10px; border-radius:8px; cursor:pointer; font-size:12px; font-weight:700; transition:0.2s;">📍 Set Awal</button>
+            <button onclick="setTitikTujuan()" style="flex:1; background:#3b82f6; color:white; border:none; padding:10px; border-radius:8px; cursor:pointer; font-size:12px; font-weight:700; transition:0.2s;">🏁 Set Tujuan</button>
+        </div>
+    `;
+    setTimeout(() => { if (window.customOverlay) { window.customOverlay.setPosition(window.currentCoord); } }, 1300);
+}
+
+document.getElementById("searchInput").addEventListener("keyup", function(){
+    let keyword = this.value.toLowerCase(); let cards = document.querySelectorAll(".destinationCard");
+    cards.forEach(function(card){ if(card.innerText.toLowerCase().indexOf(keyword) > -1){ card.style.display = "block"; } else { card.style.display = "none"; } });
+});
+
+window.onload = function(){
+    setTimeout(function(){
+        initCounter(); loadKategori('wisata'); gantiBasemap('light');
+
+        let allLayers = [lyr_Data_Wisata_Jogja_Fixed_2, lyr_Tempat_Oleh_Oleh_Jogja_3, lyr_Wisata_Kuliner_Jogja_4, lyr_Data_Hotel_Jogja_5, lyr_Fasilitas_Transportasi_Jogja_6, lyr_Desa_Wisata_Jogja_7, lyr_Situs_Sejarah_Jogja_8, lyr_Wisata_Religi_Jogja_9, lyr_Fasilitas_Umum_Darurat_Jogja_10, lyr_Pusat_Seni_Budaya_Jogja_11, lyr_Wisata_Tradisional_Jogja_12];
+        allLayers.forEach(l => { if(l) l.setVisible(false); });
+
+        var popupContainer = document.getElementById('myPopup');
+        var popupCloser = document.getElementById('myPopup-closer');
+        window.customOverlay = new ol.Overlay({ element: popupContainer, autoPan: true, positioning: 'bottom-center', offset: [0, -25] });
+        map.addOverlay(window.customOverlay);
+        popupCloser.onclick = function() { window.customOverlay.setPosition(undefined); popupCloser.blur(); return false; };
+
+        // 1. Live Koordinat Mouse (Bawah Kanan)
+        var mousePositionControl = new ol.control.MousePosition({
+            coordinateFormat: ol.coordinate.createStringXY(5), 
+            projection: 'EPSG:4326', 
+            className: 'mouse-position-style',
+            target: document.getElementById('mouse-position'),
+            undefinedHTML: 'Kursor di luar peta'
+        });
+        map.addControl(mousePositionControl);
+
+        // 2. Skala Peta (Scale Line)
+        var scaleControl = new ol.control.ScaleLine({ units: 'metric', minWidth: 100 });
+        map.addControl(scaleControl);
+
+        // 3. Tombol Fullscreen (Kiri Atas)
+        var fullscreenControl = new ol.control.FullScreen();
+        map.addControl(fullscreenControl);
+
+        // 4. Tombol Home Zoom (Kiri Atas)
+        var homeControl = new ol.control.ZoomToExtent({ 
+            extent: [12245000, -900000, 12335000, -860000],
+            label: '🏠'
+        });
+        map.addControl(homeControl);
+
+        // Klik Wilayah (Popup Perbatasan)
+        map.on('singleclick', function(evt) {
+            let featureClicked = false;
+            map.forEachFeatureAtPixel(evt.pixel, function(feature) {
+                if (featureClicked) return;
+                let geomType = feature.getGeometry().getType();
+                if (geomType === 'Polygon' || geomType === 'MultiPolygon') {
+                    featureClicked = true;
+                    let p = feature.getProperties();
+                    let namaWilayah = p.NAME_2 || p.WADMKK || p.KABUPATEN || "Wilayah DIY";
+                    let batas = ""; let n = namaWilayah.toLowerCase();
+
+                    if(n.includes("sleman")) batas = "<b>Utara:</b> Magelang & Boyolali<br><b>Timur:</b> Klaten<br><b>Selatan:</b> Kota YK, Bantul, GK<br><b>Barat:</b> Kulon Progo";
+                    else if(n.includes("bantul")) batas = "<b>Utara:</b> Kota YK & Sleman<br><b>Timur:</b> Gunungkidul<br><b>Selatan:</b> Samudra Hindia<br><b>Barat:</b> Kulon Progo";
+                    else if(n.includes("gunung kidul") || n.includes("gunungkidul")) batas = "<b>Utara:</b> Klaten & Sukoharjo<br><b>Timur:</b> Wonogiri<br><b>Selatan:</b> Samudra Hindia<br><b>Barat:</b> Bantul & Sleman";
+                    else if(n.includes("kulon progo")) batas = "<b>Utara:</b> Magelang<br><b>Timur:</b> Sleman & Bantul<br><b>Selatan:</b> Samudra Hindia<br><b>Barat:</b> Purworejo";
+                    else if(n.includes("yogyakarta") || n.includes("kota yk")) batas = "<b>Utara:</b> Sleman<br><b>Timur:</b> Sleman & Bantul<br><b>Selatan:</b> Bantul<br><b>Barat:</b> Sleman & Bantul";
+                    else batas = "Info perbatasan tidak tersedia.";
+
+                    document.getElementById('myPopup-content').innerHTML = `<h4 style="color:#fbbf24; margin-bottom:10px; font-size:17px; border-bottom:1px solid #334155; padding-bottom:8px;">🗺️ Kab/Kota ${namaWilayah}</h4><p style="font-size:13px; color:#cbd5e1; line-height:1.7;"><b>Perbatasan:</b><br>${batas}</p>`;
+                    if (window.customOverlay) window.customOverlay.setPosition(evt.coordinate);
+                }
+            });
+            if(!featureClicked) window.customOverlay.setPosition(undefined);
+        });
+
+    }, 800);
+};
+</script>
+</body>
+</html>
