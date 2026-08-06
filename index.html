@@ -109,7 +109,7 @@ html,body{ width:100%; height:100%; overflow:hidden; background:#0f172a; }
     font-weight: 800;
     /* Gradient Teks Emas */
     background: linear-gradient(135deg, #fde047 0%, #fbbf24 50%, #d97706 100%);
-    -webkit-background-clip: text;
+
     -webkit-text-fill-color: transparent;
     text-transform: uppercase;
     letter-spacing: 2px;
@@ -176,7 +176,7 @@ html,body{ width:100%; height:100%; overflow:hidden; background:#0f172a; }
 .card h3{ margin-bottom:12px; color:#94a3b8; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;}
 
 .stat{ display:flex; justify-content:space-between; align-items: center; padding:12px 15px; margin-bottom: 6px; border-radius:10px; transition:all 0.3s ease; font-size: 13px; color: #cbd5e1; font-weight: 500; background: transparent; border: 1px solid transparent;}
-.stat span:last-child { background: #1e293b; padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; color: #94a3b8;}
+.stat span:last-child { background: #334155; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; color: #f8fafc;}
 .stat:hover { background: rgba(251, 191, 36, 0.1); color: #fbbf24; border-color: rgba(251, 191, 36, 0.3); transform: translateX(5px); }
 .stat:hover span:last-child { background: #fbbf24; color: #0f172a; }
 
@@ -197,16 +197,17 @@ select.dropdown-map:focus { border-color: #fbbf24; }
 
 .destinationTitle{ font-size:15px; font-weight:700; color:#f8fafc; margin-bottom: 10px; padding-left: 8px;}
 .badge-container { display: flex; flex-wrap: wrap; gap: 6px; padding-left: 8px;}
-.badge { padding: 4px 10px; border-radius: 50px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;}
-.badge.kategori { background: rgba(56, 189, 248, 0.1); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.2); }
-.badge.lokasi { background: rgba(251, 191, 36, 0.1); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.2); }
+.badge { padding: 4px 10px; border-radius: 50px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;}
+/* BADGE SOLID BERWARNA TERANG AGAR JELAS */
+.badge.kategori { background: #38bdf8; color: #0f172a; border: none; }
+.badge.lokasi { background: #fbbf24; color: #0f172a; border: none; }
 
 /* ======================
    MAP & FLOATING CONTROLS
 ====================== */
-#map{ position:absolute; top:70px; left:340px; right:400px; bottom:0; background: #1e293b; }
+#map{ position:absolute; top:70px; left:340px; right:400px; bottom:0; background: #1e293b; overflow: hidden; }
 
-.map-top-right-controls { position: absolute; top: 20px; right: 20px; display: flex; gap: 10px; z-index: 997; }
+.map-top-right-controls { position: absolute; top: 25px; right: 25px; display: flex; gap: 10px; z-index: 997; }
 .btn-floating { background: rgba(15, 23, 42, 0.85); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.4); padding: 10px 18px; border-radius: 50px; font-weight: 600; font-size: 12px; cursor: pointer; backdrop-filter: blur(8px); transition: all 0.3s ease; box-shadow: 0 8px 20px rgba(0,0,0,0.4); }
 .btn-floating:hover { background: #fbbf24; color: #0f172a; transform: translateY(-3px); }
 .btn-floating.active { background: #fbbf24; color: #0f172a; border-color: #fbbf24;}
@@ -216,11 +217,11 @@ select.dropdown-map:focus { border-color: #fbbf24; }
 .ol-scale-line { position: absolute; bottom: 20px; left: 20px; background: rgba(15, 23, 42, 0.9) !important; border-radius: 8px; padding: 6px 12px !important; z-index: 997; border: 1px solid #334155; box-shadow: 0 4px 15px rgba(0,0,0,0.3);}
 .ol-scale-line-inner { border-color: #fbbf24 !important; color: #fbbf24 !important; font-weight: 600; font-size: 11px !important; margin: 0 !important; font-family: Poppins, sans-serif;}
 
-/* Override Map Buttons (Zoom, Home, Fullscreen) -> Kiri Atas */
+/* Override Map Buttons (Zoom, Home, Fullscreen) -> Kiri Atas (DIBERI RUANG) */
 .ol-control { background: transparent !important; border-radius: 0 !important; padding: 0 !important; }
-.ol-zoom { top: 20px !important; left: 20px !important; }
-.ol-full-screen { top: 95px !important; left: 20px !important; }
-.ol-zoom-extent { top: 135px !important; left: 20px !important; }
+.ol-zoom { top: 25px !important; left: 25px !important; }
+.ol-full-screen { top: 100px !important; left: 25px !important; }
+.ol-zoom-extent { top: 140px !important; left: 25px !important; }
 
 .ol-control button { background-color: rgba(15, 23, 42, 0.9) !important; color: #fbbf24 !important; border-radius: 10px !important; border: 1px solid rgba(251, 191, 36, 0.3) !important; font-weight: bold !important; transition: 0.3s; margin: 0 0 5px 0 !important; width: 36px !important; height: 36px !important; box-shadow: 0 5px 15px rgba(0,0,0,0.3); backdrop-filter: blur(5px);}
 .ol-control button:hover { background-color: #fbbf24 !important; color: #0f172a !important; transform: scale(1.1);}
@@ -237,7 +238,7 @@ select.dropdown-map:focus { border-color: #fbbf24; }
 .ol-popup-closer:after { content: "✖"; }
 
 /* Panel Rute Navigasi */
-#routePanel { display: none; position: absolute; top: 20px; left: 70px; background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(10px); padding: 20px; border-radius: 16px; box-shadow: 0 15px 40px rgba(0,0,0,.6); z-index: 9998; border-left: 5px solid #10b981; min-width: 250px; color: white; border-top: 1px solid #334155; border-right: 1px solid #334155; border-bottom: 1px solid #334155;}
+#routePanel { display: none; position: absolute; top: 25px; left: 75px; background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(10px); padding: 20px; border-radius: 16px; box-shadow: 0 15px 40px rgba(0,0,0,.6); z-index: 9998; border-left: 5px solid #10b981; min-width: 250px; color: white; border-top: 1px solid #334155; border-right: 1px solid #334155; border-bottom: 1px solid #334155;}
 #routePanel h4 { color: #10b981; margin-bottom: 10px; font-size: 14px; font-weight: 800; text-transform: uppercase;}
 #routeDistance { font-size: 13px; color: #cbd5e1; margin-bottom: 15px; font-weight: 500; }
 .btn-hapus { background: rgba(225, 29, 72, 0.15); color: #f43f5e; border: 1px solid rgba(225, 29, 72, 0.4); padding: 10px; border-radius: 8px; cursor: pointer; width: 100%; font-weight: 600; font-size: 12px; transition: all 0.3s ease; }
@@ -307,8 +308,9 @@ select.dropdown-map:focus { border-color: #fbbf24; }
     <div class="card">
         <h3>Tema Peta Dasar</h3>
         <select id="basemapSelect" class="dropdown-map">
-            <option value="light">☀️ Mode Terang (Default)</option>
-            <option value="dark">🌙 Mode Gelap (Malam)</option>
+            <!-- MODE GELAP JADI DEFAULT AGAR SESUAI TEMA UI -->
+            <option value="dark">🌙 Mode Gelap (Default)</option>
+            <option value="light">☀️ Mode Terang</option>
             <option value="osm">🛣️ Mode Jalan Detail</option>
         </select>
     </div>
@@ -628,8 +630,8 @@ function zoomToFeature(kategori, index) {
     document.getElementById('myPopup-content').innerHTML = `
         <h4 style="color: #fbbf24; margin-bottom: 15px; font-size: 17px; border-bottom: 1px solid #334155; padding-bottom: 10px;">${icon} ${nama}</h4>
         <div class="badge-container" style="margin-bottom: 20px;">
-            <span class="badge kategori" style="background:rgba(56,189,248,0.1); border-color:rgba(56,189,248,0.3); color:#38bdf8;">🏷️ ${info1}</span>
-            <span class="badge lokasi" style="background:rgba(251,191,36,0.1); border-color:rgba(251,191,36,0.3); color:#fbbf24;">📍 ${info2}</span>
+            <span class="badge kategori" style="background:#38bdf8; color:#0f172a; border:none; font-weight:700;">🏷️ ${info1}</span>
+            <span class="badge lokasi" style="background:#fbbf24; color:#0f172a; border:none; font-weight:700;">📍 ${info2}</span>
         </div>
         <div style="display:flex; gap:10px; border-top: 1px solid #334155; padding-top: 15px;">
             <button onclick="setTitikAwal()" style="flex:1; background:#10b981; color:white; border:none; padding:10px; border-radius:8px; cursor:pointer; font-size:12px; font-weight:700; transition:0.2s;">📍 Set Awal</button>
@@ -646,7 +648,11 @@ document.getElementById("searchInput").addEventListener("keyup", function(){
 
 window.onload = function(){
     setTimeout(function(){
-        initCounter(); loadKategori('wisata'); gantiBasemap('light');
+        initCounter(); 
+        loadKategori('wisata'); 
+        
+        // PETA DEFAULT DIUBAH JADI DARK MODE AGAR SESUAI TEMA
+        gantiBasemap('dark');
 
         let allLayers = [lyr_Data_Wisata_Jogja_Fixed_2, lyr_Tempat_Oleh_Oleh_Jogja_3, lyr_Wisata_Kuliner_Jogja_4, lyr_Data_Hotel_Jogja_5, lyr_Fasilitas_Transportasi_Jogja_6, lyr_Desa_Wisata_Jogja_7, lyr_Situs_Sejarah_Jogja_8, lyr_Wisata_Religi_Jogja_9, lyr_Fasilitas_Umum_Darurat_Jogja_10, lyr_Pusat_Seni_Budaya_Jogja_11, lyr_Wisata_Tradisional_Jogja_12];
         allLayers.forEach(l => { if(l) l.setVisible(false); });
