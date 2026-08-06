@@ -49,39 +49,111 @@ html,body{ width:100%; height:100%; overflow:hidden; background:#0f172a; }
 }
 
 /* ======================
-   LANDING PAGE (FOTO TETAP, TULISAN PRO)
+   LANDING PAGE (GOD TIER PREMIUM)
 ====================== */
 #landingPage {
     position: absolute; top: 0; left: 0; right: 0; bottom: 0;
-    background: linear-gradient(rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.98)), 
+    /* Efek Spotlight di tengah, gelap di pinggir */
+    background: radial-gradient(circle at center, rgba(15, 23, 42, 0.4) 0%, rgba(15, 23, 42, 0.95) 100%), 
                 url('resources/prambanan.jpg') center/cover no-repeat, #0f172a;
     z-index: 999999; display: flex; align-items: center; justify-content: center;
     text-align: center; color: white; transition: opacity 0.8s ease, visibility 0.8s ease;
     padding: 20px;
 }
-.landing-content {
-    background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    padding: 60px 50px; border-radius: 30px; border: 1px solid rgba(251, 191, 36, 0.3);
-    max-width: 850px; box-shadow: 0 30px 80px rgba(0,0,0,0.8); animation: fadeInUp 1s ease-out;
-}
-@keyframes fadeInUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
 
-.landing-content h1 { font-size: 50px; font-weight: 800; margin-bottom: 20px; text-shadow: 2px 4px 15px rgba(0,0,0,0.8); line-height: 1.2;}
-.landing-content h1 span { color: #fbbf24; }
-.landing-content p.desc { font-size: 16px; line-height: 1.8; margin-bottom: 40px; color: #cbd5e1; font-weight: 300; }
+/* Animasi Masuk & Melayang */
+@keyframes popIn { 
+    0% { opacity: 0; transform: scale(0.9) translateY(30px); } 
+    100% { opacity: 1; transform: scale(1) translateY(0); } 
+}
+@keyframes floating { 
+    0% { transform: translateY(0px); } 
+    50% { transform: translateY(-12px); } 
+    100% { transform: translateY(0px); } 
+}
+
+.landing-content {
+    background: rgba(15, 23, 42, 0.55); 
+    backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+    padding: 70px 60px; 
+    border-radius: 40px; 
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1px solid rgba(251, 191, 36, 0.6); /* Aksen Emas di Atas */
+    max-width: 900px; 
+    box-shadow: 0 40px 100px rgba(0,0,0,0.8), inset 0 0 30px rgba(251, 191, 36, 0.05); 
+    /* Gabungan animasi masuk dan melayang */
+    animation: popIn 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards, floating 6s ease-in-out infinite 1.2s;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Efek cahaya glow di dalam kotak */
+.landing-content::before {
+    content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+    background: radial-gradient(circle, rgba(251, 191, 36, 0.08) 0%, transparent 50%);
+    pointer-events: none; z-index: -1;
+}
+
+.landing-content h1 { 
+    font-size: 45px; 
+    font-weight: 700; 
+    margin-bottom: 25px; 
+    text-shadow: 0 10px 30px rgba(0,0,0,0.8); 
+    line-height: 1.2;
+    letter-spacing: -1px;
+}
+.landing-content h1 span { 
+    display: block;
+    margin-top: 5px;
+    font-size: 65px;
+    font-weight: 800;
+    /* Gradient Teks Emas */
+    background: linear-gradient(135deg, #fde047 0%, #fbbf24 50%, #d97706 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+.landing-content p.desc { 
+    font-size: 17px; 
+    line-height: 1.9; 
+    margin-bottom: 45px; 
+    color: #cbd5e1; 
+    font-weight: 300; 
+    max-width: 650px;
+    margin-left: auto;
+    margin-right: auto;
+}
 
 .btn-start {
-    background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%); color: #0f172a; border: none; padding: 18px 50px; font-size: 18px; font-weight: 700;
-    border-radius: 50px; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 0 20px rgba(245, 158, 11, 0.5);
-    animation: pulseGlow 2s infinite;
+    background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%); 
+    color: #0f172a; 
+    border: none; 
+    padding: 20px 55px; 
+    font-size: 18px; 
+    font-weight: 800;
+    border-radius: 50px; 
+    cursor: pointer; 
+    transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1); 
+    box-shadow: 0 10px 30px rgba(245, 158, 11, 0.4);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    position: relative;
+    overflow: hidden;
 }
-@keyframes pulseGlow {
-    0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.6); }
-    70% { box-shadow: 0 0 0 20px rgba(245, 158, 11, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+.btn-start:hover { 
+    transform: translateY(-6px) scale(1.03); 
+    box-shadow: 0 20px 40px rgba(245, 158, 11, 0.6); 
+    color: white;
 }
-.btn-start:hover { transform: translateY(-4px) scale(1.05); animation: none; box-shadow: 0 15px 35px rgba(245, 158, 11, 0.8); color: white;}
-.landing-footer { margin-top: 40px; font-size: 13px; color: #94a3b8; font-weight: 400; opacity: 0.8;}
+.landing-footer { 
+    margin-top: 50px; 
+    font-size: 13px; 
+    color: #64748b; 
+    font-weight: 400; 
+    letter-spacing: 0.5px;
+}
+.landing-footer b { color: #94a3b8; }
 
 /* ======================
    HEADER & SIDEBAR
@@ -189,8 +261,10 @@ select.dropdown-map:focus { border-color: #fbbf24; }
     
     #routePanel { top: 15px; left: 15px; right: 15px; width: auto;}
     .ol-popup { min-width: 260px; left: -130px; bottom: 15px; }
-    .landing-content { padding: 30px 20px; margin: 0 15px;}
-    .landing-content h1 { font-size: 32px; }
+    
+    .landing-content { padding: 40px 25px; margin: 0 15px;}
+    .landing-content h1 { font-size: 28px; }
+    .landing-content h1 span { font-size: 40px; }
 }
 
 </style>
