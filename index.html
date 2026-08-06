@@ -27,7 +27,7 @@ html,body{ width:100%; height:100%; overflow:hidden; background:#0f172a; }
 ::-webkit-scrollbar-thumb:hover { background: #fbbf24; }
 
 /* ======================
-   BOM NUKLIR UNTUK GARIS HANTU QGIS2WEB
+   BOM NUKLIR UNTUK GARIS & GELEMBUNG HANTU QGIS2WEB
 ====================== */
 .ol-overviewmap, 
 .ol-overviewmap-map, 
@@ -36,7 +36,9 @@ html,body{ width:100%; height:100%; overflow:hidden; background:#0f172a; }
 .layer-switcher, 
 .ol-search, 
 .ol-abstract,
-.ol-measure { 
+.ol-measure,
+.ol-bar,
+.photon-autocomplete { 
     display: none !important; 
     opacity: 0 !important;
     visibility: hidden !important;
@@ -46,6 +48,23 @@ html,body{ width:100%; height:100%; overflow:hidden; background:#0f172a; }
     position: absolute !important;
     top: -9999px !important;
     z-index: -9999 !important;
+    background: transparent !important;
+}
+
+/* HANCURKAN BACKGROUND ABU-ABU (GELEMBUNG) BAWAAN OPENLAYERS */
+div.ol-control, 
+div.ol-unselectable.ol-control {
+    background-color: transparent !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    width: auto !important;
+}
+div.ol-control:hover, div.ol-control:focus {
+    background-color: transparent !important;
+    background: transparent !important;
 }
 
 /* ======================
@@ -109,7 +128,7 @@ html,body{ width:100%; height:100%; overflow:hidden; background:#0f172a; }
     font-weight: 800;
     /* Gradient Teks Emas */
     background: linear-gradient(135deg, #fde047 0%, #fbbf24 50%, #d97706 100%);
-
+    -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     text-transform: uppercase;
     letter-spacing: 2px;
@@ -217,14 +236,35 @@ select.dropdown-map:focus { border-color: #fbbf24; }
 .ol-scale-line { position: absolute; bottom: 20px; left: 20px; background: rgba(15, 23, 42, 0.9) !important; border-radius: 8px; padding: 6px 12px !important; z-index: 997; border: 1px solid #334155; box-shadow: 0 4px 15px rgba(0,0,0,0.3);}
 .ol-scale-line-inner { border-color: #fbbf24 !important; color: #fbbf24 !important; font-weight: 600; font-size: 11px !important; margin: 0 !important; font-family: Poppins, sans-serif;}
 
-/* Override Map Buttons (Zoom, Home, Fullscreen) -> Kiri Atas (DIBERI RUANG) */
-.ol-control { background: transparent !important; border-radius: 0 !important; padding: 0 !important; }
-.ol-zoom { top: 25px !important; left: 25px !important; }
-.ol-full-screen { top: 100px !important; left: 25px !important; }
-.ol-zoom-extent { top: 140px !important; left: 25px !important; }
+/* Override Map Buttons (Zoom, Home, Fullscreen) -> Diberi Ruang Ekstra agar sejajar */
+.ol-zoom { top: 25px !important; left: 25px !important; position: absolute !important; }
+.ol-full-screen { top: 125px !important; left: 25px !important; position: absolute !important; }
+.ol-zoom-extent { top: 175px !important; left: 25px !important; position: absolute !important; }
 
-.ol-control button { background-color: rgba(15, 23, 42, 0.9) !important; color: #fbbf24 !important; border-radius: 10px !important; border: 1px solid rgba(251, 191, 36, 0.3) !important; font-weight: bold !important; transition: 0.3s; margin: 0 0 5px 0 !important; width: 36px !important; height: 36px !important; box-shadow: 0 5px 15px rgba(0,0,0,0.3); backdrop-filter: blur(5px);}
-.ol-control button:hover { background-color: #fbbf24 !important; color: #0f172a !important; transform: scale(1.1);}
+/* Styling Tombolnya Langsung (Gelembung Hilang, Kerapian Maksimal) */
+.ol-control button { 
+    background-color: rgba(15, 23, 42, 0.95) !important; 
+    color: #fbbf24 !important; 
+    border-radius: 12px !important; 
+    border: 1px solid rgba(251, 191, 36, 0.4) !important; 
+    font-weight: bold !important; 
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) !important; 
+    margin: 0 0 8px 0 !important; 
+    width: 40px !important; 
+    height: 40px !important; 
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5) !important; 
+    backdrop-filter: blur(5px) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+}
+.ol-control button:hover { 
+    background-color: #fbbf24 !important; 
+    color: #0f172a !important; 
+    transform: scale(1.15) !important;
+    box-shadow: 0 8px 25px rgba(251, 191, 36, 0.6) !important;
+}
 
 /* ======================
    CUSTOM POPUP & ROUTE PANEL
@@ -238,7 +278,7 @@ select.dropdown-map:focus { border-color: #fbbf24; }
 .ol-popup-closer:after { content: "✖"; }
 
 /* Panel Rute Navigasi */
-#routePanel { display: none; position: absolute; top: 25px; left: 75px; background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(10px); padding: 20px; border-radius: 16px; box-shadow: 0 15px 40px rgba(0,0,0,.6); z-index: 9998; border-left: 5px solid #10b981; min-width: 250px; color: white; border-top: 1px solid #334155; border-right: 1px solid #334155; border-bottom: 1px solid #334155;}
+#routePanel { display: none; position: absolute; top: 25px; left: 85px; background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(10px); padding: 20px; border-radius: 16px; box-shadow: 0 15px 40px rgba(0,0,0,.6); z-index: 9998; border-left: 5px solid #10b981; min-width: 250px; color: white; border-top: 1px solid #334155; border-right: 1px solid #334155; border-bottom: 1px solid #334155;}
 #routePanel h4 { color: #10b981; margin-bottom: 10px; font-size: 14px; font-weight: 800; text-transform: uppercase;}
 #routeDistance { font-size: 13px; color: #cbd5e1; margin-bottom: 15px; font-weight: 500; }
 .btn-hapus { background: rgba(225, 29, 72, 0.15); color: #f43f5e; border: 1px solid rgba(225, 29, 72, 0.4); padding: 10px; border-radius: 8px; cursor: pointer; width: 100%; font-weight: 600; font-size: 12px; transition: all 0.3s ease; }
